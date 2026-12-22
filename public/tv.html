@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Präsentation | Quiz unter Freunden</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-page="tv" class="tv">
+  <main>
+    <div id="tv-game" class="grid">
+      <section>
+        <p id="phase" class="eyebrow">Lobby</p>
+        <div id="countdown" class="countdown"></div>
+        <h1 id="question" class="question">Willkommen bei Quiz unter Freunden</h1>
+        <p id="owner" class="muted"></p>
+        <div id="answers" class="answers"></div>
+      </section>
+      <aside class="panel">
+        <div id="join-info">
+          <h2>Mitspielen</h2>
+          <img id="qr" class="qr" alt="QR-Code zur Teilnahme">
+          <p id="join-url"></p>
+          <p>PIN <strong id="pin"></strong></p>
+        </div>
+        <h2>Rangliste</h2>
+        <ol id="ranking" class="ranking"></ol>
+        <p id="player-count" class="muted"></p>
+      </aside>
+    </div>
+    <section id="tv-final" class="final-results hidden">
+      <p class="eyebrow">Quiz beendet</p>
+      <h1>Finale Rangliste</h1>
+      <p class="final-thanks">Danke fürs Mitspielen!</p>
+      <ol id="final-ranking" class="ranking final-ranking"></ol>
+    </section>
+    <p id="connection" class="status"></p>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

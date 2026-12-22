@@ -1,0 +1,5 @@
+[
+  {"owner":"Alex","text":"Welche erfundene Superkraft wäre für Alex am praktischsten?","answers":[{"text":"Socken sofort sortieren","correct":true},{"text":"Mit Pflanzen verhandeln","correct":false},{"text":"Wolken umparken","correct":false},{"text":"Toast rückwärts toasten","correct":false}]},
+  {"owner":"Bea","text":"Welches synthetische Hobby passt zu Bea?","answers":[{"text":"Miniatur-Leuchttürme bauen","correct":true},{"text":"Unsichtbare Briefmarken sammeln","correct":false},{"text":"Schneeflocken nummerieren","correct":false},{"text":"Teekannen trainieren","correct":false}]},
+  {"owner":"Chris","text":"Was wäre Chris' fiktives Mitternachtsgericht?","answers":[{"text":"Pfannkuchen mit Apfel","correct":true},{"text":"Blaue Suppe","correct":false},{"text":"Knuspriges Wasser","correct":false},{"text":"Quadratische Erbsen","correct":false}]}
+]

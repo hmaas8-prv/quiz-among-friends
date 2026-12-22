@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+tools/
+
+# Local runtime data and secrets
+.env
+.env.*
+!.env.example
+*.docx
+*.db
+*.db-shm
+*.db-wal
+*.key
+*.pem
+*.pfx
+*.p12
+.npmrc
+uploads/
+logs/
+data/
+
+# Generated local security reports
+security-results/
+.publication/
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mitspielen | Quiz unter Freunden</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-page="player">
+  <main>
+    <p class="eyebrow">Quiz unter Freunden · Teilnahme</p>
+    <h1>Mitspielen</h1>
+    <section id="join-panel" class="panel">
+      <p>Dein Spielname, deine Antworten und Punkte bleiben auf dem lokalen Quiz-PC. Verwende gern ein Pseudonym.</p>
+      <form id="join-form">
+        <label id="pin-label">Spiel-PIN<input id="player-pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
+        <label>Spielname<input id="player-name" maxlength="40" required autocomplete="nickname"></label>
+        <button type="submit">Beitreten</button>
+      </form>
+    </section>
+    <section id="game-panel" class="hidden">
+      <div class="grid">
+        <div>
+          <p id="phase" class="eyebrow"></p>
+          <div id="countdown" class="countdown"></div>
+          <h2 id="question" class="question"></h2>
+          <p id="owner" class="muted"></p>
+          <div id="answers" class="answers"></div>
+          <p id="message" class="status" aria-live="polite"></p>
+        </div>
+        <aside class="panel">
+          <p id="identity"></p>
+          <p id="my-score" class="score"></p>
+          <h2>Rangliste</h2>
+          <ol id="ranking" class="ranking"></ol>
+        </aside>
+      </div>
+    </section>
+    <p id="connection" class="status" aria-live="polite"></p>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

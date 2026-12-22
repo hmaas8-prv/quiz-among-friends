@@ -1,0 +1,16 @@
+{
+  "name": "quiz-among-friends",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first multiplayer party quiz",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "test:security": "node --test test/security.test.js test/docx.test.js test/server.test.js",
+    "test:load": "node --test test/load.test.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
