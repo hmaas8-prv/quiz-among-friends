@@ -4,7 +4,29 @@
 
 Quiz Among Friends is a small self-hosted quiz for private events. A Windows PC runs the server and stores all game data locally. Players join from phone browsers, a shared TV presents the game, and a separate host view controls the flow. The German user interface is branded **Quiz unter Freunden**.
 
-Planned release: `v0.1.0`. Planned repository name: `quiz-among-friends`.
+The current public release is [v0.1.0](https://github.com/hmaas8-prv/quiz-among-friends/releases/tag/v0.1.0). The operating instructions and feature list below describe that release. A newer development build has been validated in local event use and has not been released.
+
+## Real-World Validation
+
+Quiz Among Friends was successfully validated at a private event using its local-first architecture. Fewer than twenty participants completed a quiz of approximately thirty questions, using their smartphones alongside a synchronized shared presentation and host interface.
+
+No application failures were reported during the event. Local game data was reset and removed upon completion. The experience reinforced the importance of simplicity, practical acceptance testing, and a reliable fallback.
+
+## Product Direction
+
+Local-first operation remains the product direction. Remote participation was feasible in controlled tests, but reliability was not confirmed in the intended environment. Internet participation is therefore outside the current roadmap. Reliability, privacy, security, and usability take precedence over additional features. See the [roadmap discussion](https://github.com/hmaas8-prv/quiz-among-friends/issues/1) and [lessons learned](docs/LESSONS_LEARNED.md).
+
+## AI-Assisted Development
+
+This project was developed through a structured collaboration between a human Product Owner and AI-assisted product management and engineering roles.
+
+Requirements, priorities, risk acceptance and release decisions remain under human ownership. AI agents support planning, implementation, testing, critical review and documentation.
+
+The development approach follows KISS, Privacy by Design, Security by Design and evidence-based decision-making.
+
+**Train hard, perform with confidence.**
+
+See our [Project Standard](docs/PROJECT_STANDARD.md) for further details.
 
 ## Features
 
@@ -48,21 +70,9 @@ Runtime data is stored under `data/`, which is excluded from Git. The default da
 
 No internet connection is required at runtime. Tunnel, remote-access, firewall automation, and router configuration are outside the project scope.
 
-## Install And Start
+## Install and Start
 
-```powershell
-npm ci
-powershell -NoProfile -File .\scripts\start.ps1
-```
-
-1. Select the concrete IPv4 address of the private event network. Leaving it blank binds only to the quiz PC.
-2. Enter a unique event host password of at least seven characters.
-3. Open the displayed address with `/host` on the host PC and `/tv` on the presentation device.
-4. Do not approve new firewall or router changes without an explicit local risk decision.
-
-The optional `QUIZ_MAX_PLAYERS` environment variable sets the participant limit; the default is 25. Production operation must use `scripts/start.ps1`, not a direct wildcard bind.
-
-Detailed German operating instructions are available in [docs/BETRIEBSANLEITUNG.md](docs/BETRIEBSANLEITUNG.md).
+Follow the [local operation guide](docs/LOCAL_OPERATION.md) for setup, a short rehearsal, and cleanup. The detailed [German operating guide](docs/BETRIEBSANLEITUNG.md) remains available.
 
 ## Using The Views
 
@@ -94,7 +104,7 @@ Never add completed question documents or real quiz data to the repository.
 ## Privacy
 
 - No account, email address, phone number, advertising ID, analytics, or telemetry is required.
-- Display names, answers, scores, game state, and token hashes remain in the local SQLite database.
+- The application stores display names, answers, scores, game state, and token hashes in SQLite on the quiz PC. The browser views exchange the game data they need over the local event network.
 - Players may use pseudonyms.
 - Participant tokens are sent in POST bodies, stored only as hashes server-side, and revoked by reset.
 - `Alles, alles löschen` removes the controlled game state and rotates the PIN.
@@ -105,6 +115,8 @@ See [docs/DATA_DELETION.md](docs/DATA_DELETION.md) for the German deletion check
 ## Security
 
 The server uses role-specific snapshots, same-origin checks, restrictive response headers, payload limits, host and join rate limits, a time-limited host session, strict DOCX validation, and server-authoritative state transitions. Browser assets are local and the runtime performs no outbound calls.
+
+Security improvements developed and validated after v0.1.0 are not yet included in the public release. The security checks documented for v0.1.0 should not be interpreted as a guarantee that all security findings have been resolved.
 
 Known residual risks:
 
@@ -137,4 +149,4 @@ The automated suite covers gameplay, scoring, reconnect and recovery, HTTP roles
 
 ## License Status
 
-No open-source license has been selected yet. The current recommendation is the permissive **MIT License**, subject to explicit approval by the Business Customer and Product Owner. Until a license file is added, no open-source permission is granted by this repository.
+No open-source license has been granted. Public access to the repository does not grant open-source permissions.
