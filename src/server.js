@@ -9,6 +9,8 @@ const { qrSvg } = require("./qr");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
+const HOST_PASSWORD_SCRYPT = Object.freeze({ N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 });
+const HOST_PASSWORD_KEY_LENGTH = 64;
 const STATIC = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/player", ["player.html", "text/html; charset=utf-8"]],
@@ -60,15 +62,18 @@ function createQuizServer(options = {}) {
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   const maxPlayers = Number(options.maxPlayers ?? process.env.QUIZ_MAX_PLAYERS ?? 25);
   if (!Number.isInteger(maxPlayers) || maxPlayers < 1 || maxPlayers > 1000) throw new Error("QUIZ_MAX_PLAYERS must be an integer between 1 and 1000");
-  const hostPassword = options.hostPassword || process.env.QUIZ_HOST_PASSWORD;
+  let hostPassword = options.hostPassword || process.env.QUIZ_HOST_PASSWORD;
   if (!hostPassword || hostPassword.length < 7) throw new Error("QUIZ_HOST_PASSWORD must contain at least 7 characters");
   const game = new QuizGame(databasePath, { maxPlayers });
-  const expectedPassword = crypto.createHash("sha256").update(hostPassword).digest();
+  const hostPasswordSalt = crypto.randomBytes(16);
+  const expectedPassword = crypto.scryptSync(hostPassword, hostPasswordSalt, HOST_PASSWORD_KEY_LENGTH, HOST_PASSWORD_SCRYPT);
+  hostPassword = null;
   const hostSessionTtlMs = Number(options.hostSessionTtlMs || 8 * 60 * 60 * 1000);
   if (!Number.isFinite(hostSessionTtlMs) || hostSessionTtlMs < 100 || hostSessionTtlMs > 24 * 60 * 60 * 1000) throw new Error("Invalid host session TTL");
   const failedHostLogins = new Map();
   const hostSessions = new Map();
   const joinAttempts = new Map();
+  let activeHostPasswordChecks = 0;
   const rateLimited = (attempts, key, limit, windowMs) => {
     const now = Date.now();
     const current = attempts.get(key);
@@ -77,18 +82,29 @@ function createQuizServer(options = {}) {
     attempts.set(key, entry);
     return entry.count > limit;
   };
-  const authenticateHostPassword = (request, supplied) => {
+  const authenticateHostPassword = async (request, supplied) => {
     const key = request.socket.remoteAddress || "unknown";
     const failure = failedHostLogins.get(key);
     if (failure && failure.blockedUntil > Date.now()) return { ok: false, status: 429, error: "HOST_RATE_LIMIT" };
-    const actual = crypto.createHash("sha256").update(typeof supplied === "string" ? supplied : "").digest();
-    if (crypto.timingSafeEqual(expectedPassword, actual)) {
-      failedHostLogins.delete(key);
-      return { ok: true };
+    if (activeHostPasswordChecks >= 1) return { ok: false, status: 429, error: "HOST_RATE_LIMIT" };
+    activeHostPasswordChecks += 1;
+    try {
+      const actual = await new Promise((resolve, reject) => {
+        crypto.scrypt(typeof supplied === "string" ? supplied : "", hostPasswordSalt, HOST_PASSWORD_KEY_LENGTH, HOST_PASSWORD_SCRYPT, (error, derivedKey) => {
+          if (error) reject(error);
+          else resolve(derivedKey);
+        });
+      });
+      if (crypto.timingSafeEqual(expectedPassword, actual)) {
+        failedHostLogins.delete(key);
+        return { ok: true };
+      }
+      const attempts = (failure && failure.attempts || 0) + 1;
+      failedHostLogins.set(key, { attempts, blockedUntil: attempts >= 5 ? Date.now() + 30000 : 0 });
+      return { ok: false, status: attempts >= 5 ? 429 : 401, error: attempts >= 5 ? "HOST_RATE_LIMIT" : "HOST_AUTH" };
+    } finally {
+      activeHostPasswordChecks -= 1;
     }
-    const attempts = (failure && failure.attempts || 0) + 1;
-    failedHostLogins.set(key, { attempts, blockedUntil: attempts >= 5 ? Date.now() + 30000 : 0 });
-    return { ok: false, status: attempts >= 5 ? 429 : 401, error: attempts >= 5 ? "HOST_RATE_LIMIT" : "HOST_AUTH" };
   };
   const authenticateHostSession = (request) => {
     const supplied = request.headers["x-host-token"];
@@ -132,7 +148,7 @@ function createQuizServer(options = {}) {
       if (request.method !== "GET" && !sameOrigin(request)) return json(response, 403, { error: "ORIGIN" });
       if (request.method === "POST" && url.pathname === "/api/host/login") {
         const body = JSON.parse((await readBody(request, 4096)).toString("utf8"));
-        const auth = authenticateHostPassword(request, body.password);
+        const auth = await authenticateHostPassword(request, body.password);
         if (!auth.ok) return json(response, auth.status, { error: auth.error });
         const token = crypto.randomBytes(32).toString("base64url");
         const expiresAt = Date.now() + hostSessionTtlMs;

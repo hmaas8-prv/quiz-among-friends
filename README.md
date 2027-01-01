@@ -4,7 +4,7 @@
 
 Quiz Among Friends is a small self-hosted quiz for private events. A Windows PC runs the server and stores all game data locally. Players join from phone browsers, a shared TV presents the game, and a separate host view controls the flow. The German user interface is branded **Quiz unter Freunden**.
 
-The current public release is [v0.1.0](https://github.com/hmaas8-prv/quiz-among-friends/releases/tag/v0.1.0). The operating instructions and feature list below describe that release. A newer development build has been validated in local event use and has not been released.
+See [GitHub Releases](https://github.com/hmaas8-prv/quiz-among-friends/releases) for currently available downloads. The operating instructions and feature list below describe the local-only v0.1.x release line. A separate development build was validated in local event use and is not included in this release line.
 
 ## Real-World Validation
 
@@ -116,7 +116,7 @@ See [docs/DATA_DELETION.md](docs/DATA_DELETION.md) for the German deletion check
 
 The server uses role-specific snapshots, same-origin checks, restrictive response headers, payload limits, host and join rate limits, a time-limited host session, strict DOCX validation, and server-authoritative state transitions. Browser assets are local and the runtime performs no outbound calls.
 
-Security improvements developed and validated after v0.1.0 are not yet included in the public release. The security checks documented for v0.1.0 should not be interpreted as a guarantee that all security findings have been resolved.
+The host-password handling changes are described in the [v0.1.1 release notes](docs/RELEASE_NOTES_0.1.1.md). Check GitHub Releases before assuming that a change in this repository is included in a published download. Passing security checks does not guarantee that all security issues have been resolved.
 
 Known residual risks:
 

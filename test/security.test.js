@@ -75,7 +75,7 @@ test("all browser views use the release brand", () => {
   }
   const metadata = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(metadata.name, "quiz-among-friends");
-  assert.equal(metadata.version, "0.1.0");
+  assert.equal(metadata.version, "0.1.1");
   assert.equal(metadata.description, "Local-first multiplayer party quiz");
 });
 
@@ -85,6 +85,18 @@ test("browser code never stores host passwords or places player tokens in URLs",
   assert.doesNotMatch(app, /[?&]token=/);
   assert.match(app, /\/api\/host\/login/);
   assert.match(app, /quizHostToken/);
+});
+
+test("host passwords use bounded native scrypt while random session tokens keep lookup hashes", () => {
+  const server = fs.readFileSync(path.resolve(__dirname, "..", "src", "server.js"), "utf8");
+  assert.match(server, /N: 2 \*\* 17, r: 8, p: 1/);
+  assert.match(server, /hostPasswordSalt = crypto\.randomBytes\(16\)/);
+  assert.match(server, /crypto\.scryptSync\(hostPassword, hostPasswordSalt/);
+  assert.match(server, /await new Promise[\s\S]*crypto\.scrypt\(/);
+  assert.match(server, /activeHostPasswordChecks >= 1/);
+  assert.match(server, /crypto\.timingSafeEqual\(expectedPassword, actual\)/);
+  assert.match(server, /crypto\.createHash\("sha256"\)\.update\(token\)/);
+  assert.doesNotMatch(server, /createHash\("sha256"\)\.update\((?:hostPassword|typeof supplied)/);
 });
 
 test("browser uses PIN links, simplified host controls and automatic reset recovery", () => {

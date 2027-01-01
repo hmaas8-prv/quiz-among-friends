@@ -1,7 +1,7 @@
 # Betriebsanleitung: Quiz unter Freunden
 
 Stand: 22.12.2026
-Vorgesehene Version: `v0.1.0`
+Versionsreihe: `v0.1.x`
 
 ## Voraussetzungen
 
