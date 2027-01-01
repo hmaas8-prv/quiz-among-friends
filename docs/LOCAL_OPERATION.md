@@ -1,11 +1,11 @@
 # Local Operation
 
-This guide covers the public [v0.1.0 release](https://github.com/hmaas8-prv/quiz-among-friends/releases/tag/v0.1.0). The application runs on a Windows PC with Node.js 24 or later. It does not need internet access while the quiz is running.
+This guide covers local operation in the v0.1.x release line. See [GitHub Releases](https://github.com/hmaas8-prv/quiz-among-friends/releases) for available downloads. The application runs on a Windows PC with Node.js 24 or later. It does not need internet access while the quiz is running.
 
 ## Prepare and rehearse
 
 1. Use a trusted, password-protected local network. Connect the quiz PC, the presentation device, and a test phone to the intended network. Some guest networks allow internet access but isolate clients from one another. A successful QR join from the test phone is the practical check that matters.
-2. Stop any previous quiz server, then extract v0.1.0 into a new directory without copying over the previous `data/` folder. Leave the old directory intact if you still need that game. The server uses `data/quiz.db` inside its own release directory and creates it on first start. Confirm the new lobby is empty before loading questions. Use a strong, unique host password for the event. Run `npm ci` from the new directory, then start the server:
+2. Stop any previous quiz server, then extract the release into a new directory without copying over the previous `data/` folder. Leave the old directory intact if you still need that game. The server uses `data/quiz.db` inside its own release directory and creates it on first start. Confirm the new lobby is empty before loading questions. Use a strong, unique host password for the event. Run `npm ci` from the new directory, then start the server:
 
    ```powershell
    powershell -NoProfile -File .\scripts\start.ps1

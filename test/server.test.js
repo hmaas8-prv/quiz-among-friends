@@ -200,6 +200,25 @@ test("host sessions expire and password login is rate limited", async () => {
   }
 });
 
+test("parallel host logins run only one password derivation at a time", async () => {
+  const context = await runningServer();
+  const postLogin = (password) => fetch(`${context.base}/api/host/login`, { method: "POST", headers: { "Content-Type": "application/json", Origin: context.base }, body: JSON.stringify({ password }) });
+  try {
+    const responses = await Promise.all(Array.from({ length: 8 }, (_, index) => postLogin(index === 0 ? "synthetic-password" : `synthetic-wrong-${index}`)));
+    const statuses = responses.map((response) => response.status);
+    assert.equal(statuses.filter((status) => status !== 429).length, 1);
+    assert.equal(statuses.filter((status) => status === 429).length, 7);
+    assert.ok(statuses.some((status) => status === 200 || status === 401));
+
+    const login = await postLogin("synthetic-password");
+    assert.equal(login.status, 200);
+    const identity = await login.json();
+    assert.ok(identity.token.length >= 40);
+  } finally {
+    await closeServer(context);
+  }
+});
+
 test("wildcard and hostname bindings are rejected", () => {
   assert.throws(() => createQuizServer({ databasePath: ":memory:", hostPassword: "123456" }), /at least 7 characters/);
   const minimumPasswordServer = createQuizServer({ databasePath: ":memory:", hostPassword: "1234567" });
